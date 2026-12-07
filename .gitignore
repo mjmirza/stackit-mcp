@@ -8,3 +8,4 @@ specs/
 .stackit/
 .DS_Store
 .build/
+test/live/reports/

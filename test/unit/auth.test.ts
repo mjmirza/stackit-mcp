@@ -82,3 +82,27 @@ test("resolveTokenSource: key file wins, CLI is the fallback, broken keys explai
   assert.throws(() => resolveTokenSource({ env: { STACKIT_SERVICE_ACCOUNT_KEY_PATH: "/k.json" }, readFile: () => JSON.stringify(key) }), /no private key/);
   assert.throws(() => resolveTokenSource({ env: { STACKIT_SERVICE_ACCOUNT_KEY_PATH: "/nope" }, readFile: () => { throw new Error("ENOENT"); } }), /Cannot read/);
 });
+
+test("parallel requests share one token fetch instead of racing the CLI", async () => {
+  let runs = 0;
+  const src = new CliSource("stackit", async () => {
+    runs++;
+    await new Promise((r) => setTimeout(r, 20));
+    return JSON.stringify({ access_token: jwt(Date.now() / 1000 + 600) });
+  });
+  const tokens = await Promise.all(Array.from({ length: 6 }, () => src.token()));
+  assert.equal(runs, 1);
+  assert.equal(new Set(tokens).size, 1);
+});
+
+test("a failed shared fetch is not cached, so the next call tries again", async () => {
+  let runs = 0;
+  const src = new CliSource("stackit", async () => {
+    runs++;
+    if (runs === 1) throw Object.assign(new Error("exit 1"), { code: 1 });
+    return JSON.stringify({ access_token: jwt(Date.now() / 1000 + 600) });
+  });
+  await assert.rejects(src.token());
+  await src.token();
+  assert.equal(runs, 2);
+});

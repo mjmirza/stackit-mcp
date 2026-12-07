@@ -57,6 +57,12 @@ export function parseKey(raw: string, source: string): ServiceAccountKey {
   return key;
 }
 
+/** Lets parallel callers share one in-flight fetch. A failure is not kept, so the next call retries. */
+function singleFlight(fetchToken: (signal?: AbortSignal) => Promise<string>): (signal?: AbortSignal) => Promise<string> {
+  let inFlight: Promise<string> | undefined;
+  return (signal) => (inFlight ??= fetchToken(signal).finally(() => (inFlight = undefined)));
+}
+
 type Fetch = typeof fetch;
 
 export class ServiceAccountSource implements TokenSource {
@@ -69,8 +75,14 @@ export class ServiceAccountSource implements TokenSource {
     private readonly now: () => number = Date.now,
   ) {}
 
+  private readonly fetchShared = singleFlight((signal) => this.exchange(signal));
+
   async token(signal?: AbortSignal): Promise<string> {
     if (this.cached && this.cached.expires - LEEWAY_MS > this.now()) return this.cached.token;
+    return this.fetchShared(signal);
+  }
+
+  private async exchange(signal?: AbortSignal): Promise<string> {
     const body = new URLSearchParams({
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion: signAssertion(this.key, this.privateKeyPem, this.now()),
@@ -124,8 +136,14 @@ export class CliSource implements TokenSource {
     private readonly now: () => number = Date.now,
   ) {}
 
+  private readonly fetchShared = singleFlight((signal) => this.fromCli(signal));
+
   async token(signal?: AbortSignal): Promise<string> {
     if (this.cached && this.cached.expires - LEEWAY_MS > this.now()) return this.cached.token;
+    return this.fetchShared(signal);
+  }
+
+  private async fromCli(signal?: AbortSignal): Promise<string> {
     let out: string;
     try {
       out = await this.exec(this.bin, ["auth", "get-access-token", "--output-format", "json"], signal);
