@@ -76,6 +76,9 @@ export function registerGenericTools(server: McpServer, deps: (signal?: AbortSig
             method: op.method.toUpperCase(),
             url,
             body,
+            ...(op.method === "post" || op.method === "put"
+              ? { cost: "Check the price with stackit_price before confirming. STACKIT bills every started hour, so even a short-lived resource costs at least one hour." }
+              : {}),
             confirm_token: issueConfirmToken(fingerprint),
           });
         if (op.write) {

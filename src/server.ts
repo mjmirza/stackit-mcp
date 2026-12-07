@@ -3,6 +3,7 @@ import type { CallDeps } from "./api/client.js";
 import { resolveTokenSource, type TokenSource } from "./auth/token-source.js";
 import { loadConfig } from "./config.js";
 import { registerGenericTools } from "./tools/generic.js";
+import { registerPriceTool } from "./tools/price.js";
 import { registerSetupTool } from "./tools/setup.js";
 import { VERSION } from "./version.js";
 
@@ -34,5 +35,6 @@ export function createServer(opts: ServerOptions = {}): McpServer {
   const deps = (signal?: AbortSignal): CallDeps => ({ ...config, tokens: lazyTokens, signal, fetchImpl: opts.fetchImpl });
   registerSetupTool(server, { tokens: () => lazyTokens, resetTokens: () => (tokens = opts.tokens), config, env });
   registerGenericTools(server, deps);
+  registerPriceTool(server, { tokens: lazyTokens, region: config.region });
   return server;
 }
