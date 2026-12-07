@@ -9,6 +9,7 @@ import { registerWaitTool } from "./tools/wait.js";
 import { registerObjectStorageTool } from "./tools/object-storage.js";
 import { registerImageUploadTool } from "./tools/image-upload.js";
 import { registerTypedTools } from "./tools/typed.js";
+import { registerCliTool } from "./tools/cli.js";
 import { VERSION } from "./version.js";
 
 export interface ServerOptions {
@@ -44,5 +45,6 @@ export function createServer(opts: ServerOptions = {}): McpServer {
   registerObjectStorageTool(server, { region: config.region, env, fetchImpl: opts.fetchImpl });
   registerImageUploadTool(server, deps);
   registerTypedTools(server, deps);
+  registerCliTool(server, { config, env });
   return server;
 }

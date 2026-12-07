@@ -43,7 +43,7 @@ async function connect(responses: Response[] = []) {
 test("the server lists the 8 core tools plus every typed tool, and nothing else", async () => {
   const { client } = await connect();
   const names = (await client.listTools()).tools.map((t) => t.name).sort();
-  const core = ["stackit_call", "stackit_describe_operation", "stackit_object_storage", "stackit_price", "stackit_search_operations", "stackit_setup", "stackit_upload_image", "stackit_wait_for"];
+  const core = ["stackit_call", "stackit_cli", "stackit_describe_operation", "stackit_object_storage", "stackit_price", "stackit_search_operations", "stackit_setup", "stackit_upload_image", "stackit_wait_for"];
   assert.deepEqual(names, [...core, ...TYPED.map(([n]) => n)].sort());
   assert.ok(names.length < 80, "keep the tool list small enough for reliable tool choice");
 });
