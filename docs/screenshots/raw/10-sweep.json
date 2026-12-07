@@ -1,0 +1,5 @@
+{
+ "title": "Every operation checked against the real STACKIT API",
+ "command": "npm run test:live",
+ "output": "operations   1076\nreached      1069\nskipped      7   (writes that could create something real)\nserver error 0\nunreachable  0\ncreated by accident 0\n\nby HTTP status {\"200\":23,\"400\":14,\"403\":1020,\"404\":12,\"skipped\":7}\nreport sweep-2026-12-07T18-53-48-846Z.json"
+}

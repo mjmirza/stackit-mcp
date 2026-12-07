@@ -1,0 +1,5 @@
+{
+ "title": "Nothing changes without your yes: a delete returns a preview",
+ "command": "stackit_delete_kubernetes_cluster { clusterName: \"demo\", projectId: \"...\" }",
+ "output": "{\n  \"preview\": true,\n  \"note\": \"This DELETE changes your STACKIT account. Nothing was sent. Show this to the user, and call again with confirm: true and the confirm_token once they agree.\",\n  \"method\": \"DELETE\",\n  \"url\": \"https://ske.api.stackit.cloud/v2/projects/00000000-0000-4000-8000-00000000dead/regions/eu01/clusters/demo\",\n  \"confirm_token\": \"1796671007798.X4UDtvC6tf0aN6UXKGedNcm6jQHTCmrzwYZK-01hJ4Q\"\n}"
+}

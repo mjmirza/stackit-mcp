@@ -1,0 +1,5 @@
+{
+ "title": "Automated tests",
+ "command": "npm test",
+ "output": "ℹ tests 70\nℹ pass 70\nℹ fail 0"
+}

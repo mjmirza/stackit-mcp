@@ -1,0 +1,5 @@
+{
+ "title": "One command sets everything up",
+ "command": "npx stackit-mcp setup",
+ "output": "Already signed in to STACKIT. Skipping the browser step.\n\nsign_in          STACKIT CLI login\ncli              stackit\nprofile          default\nsigned_in        true\nregion           eu01\ndefault_project  none (pass projectId per call, or set STACKIT_PROJECT_ID)\nproject_lock     off"
+}

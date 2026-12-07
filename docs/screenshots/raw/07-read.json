@@ -1,0 +1,5 @@
+{
+ "title": "Real answers from your STACKIT account",
+ "command": "stackit_call { operation_id: \"resource-manager.listorganizations\" }",
+ "output": "{\n  \"status\": 200,\n  \"url\": \"https://resource-manager.api.stackit.cloud/v2/organizations?member=you%40example.com\",\n  \"method\": \"GET\",\n  \"body\": {\n    \"items\": [\n      {\n        \"containerId\": \"my-organization-xxxxxx\",\n        \"creationTime\": \"2026-12-07T18:19:53.623569Z\",\n        \"labels\": {},\n        \"lifecycleState\": \"CREATING\",\n        \"name\": \"my-organization\",\n        \"organizationId\": \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\",\n        \"updateTime\": \"2026-12-07T18:19:53.623569Z\"\n      }\n    ],\n    \"offset\": 0,\n    \"limit\": 50\n  },\n  \"requestId\": \"48252d430aa368867d69a2211150349d\",\n  \"attempts\": 1\n}"
+}

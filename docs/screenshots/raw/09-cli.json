@@ -1,0 +1,5 @@
+{
+ "title": "CLI-only features through the official STACKIT CLI",
+ "command": "stackit_cli { args: [\"project\", \"list\"] }",
+ "output": "{\n  \"command\": \"stackit project list --output-format json\",\n  \"exit_code\": 0,\n  \"output\": []\n}"
+}

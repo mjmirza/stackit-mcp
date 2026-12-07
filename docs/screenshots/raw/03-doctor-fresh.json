@@ -1,0 +1,5 @@
+{
+ "title": "A brand-new computer gets told exactly what to do",
+ "command": "npx stackit-mcp doctor   # no CLI, never signed in",
+ "output": "sign_in          STACKIT CLI login\ncli              not installed\nprofile          default\nsigned_in        false\nregion           eu01\ndefault_project  none (pass projectId per call, or set STACKIT_PROJECT_ID)\nproject_lock     off\nproblem          The STACKIT CLI is not installed. Call the stackit_setup tool with action \"login\" (it installs the STACKIT CLI if needed and opens the browser sign-in), or run `npx stackit-mcp setup` in a terminal. Machines can set STACKIT_SERVICE_ACCOUNT_KEY_PATH instead."
+}

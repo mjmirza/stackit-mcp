@@ -6,12 +6,40 @@
   "license": "SEE LICENSE IN LICENSE",
   "author": "Mirza Iqbal",
   "homepage": "https://github.com/mjmirza/stackit-mcp#readme",
-  "repository": { "type": "git", "url": "git+https://github.com/mjmirza/stackit-mcp.git" },
-  "bugs": { "url": "https://github.com/mjmirza/stackit-mcp/issues" },
-  "keywords": ["mcp", "model-context-protocol", "stackit", "schwarz-digits", "sovereign-cloud", "eu-cloud", "ske", "kubernetes", "iaas", "infrastructure", "claude", "ai-agent"],
-  "bin": { "stackit-mcp": "dist/index.js" },
-  "files": ["dist/**/*.js", "dist/data/*.json", "LICENSE", "NOTICE", "README.md"],
-  "engines": { "node": ">=22.0.0" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mjmirza/stackit-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mjmirza/stackit-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "stackit",
+    "schwarz-digits",
+    "sovereign-cloud",
+    "eu-cloud",
+    "ske",
+    "kubernetes",
+    "iaas",
+    "infrastructure",
+    "claude",
+    "ai-agent"
+  ],
+  "bin": {
+    "stackit-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/data/*.json",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc && chmod +x dist/index.js",
     "dev": "tsx src/index.ts",
@@ -31,8 +59,11 @@
     "@types/node": "^26.6.11",
     "fast-check": "^4.11.0",
     "knip": "6.53.0",
+    "playwright": "^1.65.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
-  "publishConfig": { "provenance": true }
+  "publishConfig": {
+    "provenance": true
+  }
 }

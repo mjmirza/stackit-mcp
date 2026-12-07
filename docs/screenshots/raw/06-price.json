@@ -1,0 +1,5 @@
+{
+ "title": "Live prices before you create anything",
+ "command": "stackit_price { query: \"postgresql flex 2.4 single\" }",
+ "output": "{\n  \"prices\": [\n    {\n      \"sku\": \"PostgreSQL-Flex-2.4-Single-EU01\",\n      \"product\": \"PostgreSQL Flex\",\n      \"region\": \"eu01\",\n      \"eur_per_hour\": 0.12598444444,\n      \"eur_per_month_720h\": 90.71,\n      \"consumed_unit\": \"Seconds\"\n    }\n  ],\n  \"notes\": \"Net prices without VAT. eur_per_hour is per started hour and per unit (storage and traffic SKUs are per GB). A month is STACKIT's 720-hour convention.\"\n}"
+}
