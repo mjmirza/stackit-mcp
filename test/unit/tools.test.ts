@@ -41,7 +41,7 @@ async function connect(responses: Response[] = []) {
 test("the server lists setup, price and the three core tools", async () => {
   const { client } = await connect();
   const names = (await client.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ["stackit_call", "stackit_describe_operation", "stackit_price", "stackit_search_operations", "stackit_setup", "stackit_wait_for"]);
+  assert.deepEqual(names, ["stackit_call", "stackit_describe_operation", "stackit_object_storage", "stackit_price", "stackit_search_operations", "stackit_setup", "stackit_wait_for"]);
 });
 
 test("search finds the obvious operation for everyday asks", async () => {
