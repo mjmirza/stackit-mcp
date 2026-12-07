@@ -7,6 +7,7 @@ import { registerPriceTool } from "./tools/price.js";
 import { registerSetupTool } from "./tools/setup.js";
 import { registerWaitTool } from "./tools/wait.js";
 import { registerObjectStorageTool } from "./tools/object-storage.js";
+import { registerImageUploadTool } from "./tools/image-upload.js";
 import { VERSION } from "./version.js";
 
 export interface ServerOptions {
@@ -40,5 +41,6 @@ export function createServer(opts: ServerOptions = {}): McpServer {
   registerPriceTool(server, { tokens: lazyTokens, region: config.region });
   registerWaitTool(server, deps);
   registerObjectStorageTool(server, { region: config.region, env, fetchImpl: opts.fetchImpl });
+  registerImageUploadTool(server, deps);
   return server;
 }
