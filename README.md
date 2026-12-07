@@ -8,7 +8,7 @@
 Servers, Kubernetes, databases, DNS, storage, secrets and every other STACKIT API. One sign-in, no keys to copy, nothing changes without your yes.
 
 [![npm version](https://img.shields.io/npm/v/stackit-mcp?logo=npm)](https://www.npmjs.com/package/stackit-mcp)
-[![npm downloads](https://img.shields.io/npm/dm/stackit-mcp?logo=npm)](https://www.npmjs.com/package/stackit-mcp)
+[![npm provenance](https://img.shields.io/badge/npm-signed_provenance-2ea44f?logo=npm)](https://www.npmjs.com/package/stackit-mcp#provenance)
 [![CI](https://img.shields.io/github/actions/workflow/status/mjmirza/stackit-mcp/ci.yml?branch=main&label=tests&logo=github)](https://github.com/mjmirza/stackit-mcp/actions/workflows/ci.yml)
 [![MCP](https://img.shields.io/badge/MCP-server-000000)](#set-it-up-in-3-steps)
 [![Node](https://img.shields.io/badge/node-%3E%3D22-339933?logo=nodedotjs&logoColor=white)](package.json)
