@@ -1,0 +1,9 @@
+node_modules/
+dist/
+specs/
+.env/.*
+!.env/.env.example
+*.key.json
+*-key.json
+.stackit/
+.DS_Store

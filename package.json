@@ -1,0 +1,38 @@
+{
+  "name": "stackit-mcp",
+  "version": "0.0.1",
+  "description": "Model Context Protocol server for the whole STACKIT cloud: compute, networking, Kubernetes (SKE), databases, object storage, DNS, secrets and every other STACKIT API, generated from the official API specifications.",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Mirza Iqbal",
+  "homepage": "https://github.com/mjmirza/stackit-mcp#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/mjmirza/stackit-mcp.git" },
+  "bugs": { "url": "https://github.com/mjmirza/stackit-mcp/issues" },
+  "keywords": ["mcp", "model-context-protocol", "stackit", "schwarz-digits", "sovereign-cloud", "eu-cloud", "ske", "kubernetes", "iaas", "infrastructure", "claude", "ai-agent"],
+  "bin": { "stackit-mcp": "dist/index.js" },
+  "files": ["dist/**/*.js", "dist/data/*.json", "LICENSE", "NOTICE", "README.md"],
+  "engines": { "node": ">=22.0.0" },
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc && chmod +x dist/index.js",
+    "dev": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
+    "specs": "bash scripts/fetch-specs.sh",
+    "index": "tsx scripts/build-spec-index.ts",
+    "index:check": "tsx scripts/build-spec-index.ts --check",
+    "test": "tsx --test test/unit/*.test.ts",
+    "test:live": "tsx test/live/sweep.ts",
+    "hygiene": "knip"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "fast-check": "^4.11.0",
+    "knip": "6.53.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "publishConfig": { "provenance": true }
+}

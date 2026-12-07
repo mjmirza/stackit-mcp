@@ -1,0 +1,12 @@
+stackit-mcp
+Copyright (c) 2026 Mirza Iqbal. See LICENSE.
+
+This product is generated from the STACKIT API specifications
+(https://github.com/stackitcloud/stackit-api-specifications),
+Copyright STACKIT GmbH & Co. KG, licensed under the Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). The generated operation index in
+src/data/operations.json is a derived work of those specifications.
+
+STACKIT and the STACKIT logo are trademarks of STACKIT GmbH & Co. KG. Their use
+here is nominative and does not imply affiliation with or endorsement by
+STACKIT or Schwarz Digits.
