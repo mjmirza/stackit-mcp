@@ -151,7 +151,7 @@ Tested against the real STACKIT API, not described from documentation.
 - **Sign-in, setup and doctor run live**, including a simulated brand-new computer with no CLI.
 - **S3 request signing is byte-identical to Amazon's own botocore library** on tricky file names (spaces, brackets, umlauts, `+ ~ = & ? #`), locked in as regression tests.
 - **70 automated tests** covering retries, dropped connections, the project lock, confirm tokens, file safety and the app-config merge. Key safety checks were proven by breaking the code on purpose and watching the tests fail.
-- **Not yet done, said plainly.** A full create, wait and delete pass on real billed resources (each at its smallest size, capped at a few euros) is still pending. Until then, creating resources is checked for correct requests but not yet observed end to end. This section is updated after that run.
+- **Not run on purpose.** No paid resources were created in testing, so the test account never cost anything. Creating resources is checked for correct requests, previews and prices, but has not been observed end to end against real billed resources.
 
 ## Troubleshooting
 
