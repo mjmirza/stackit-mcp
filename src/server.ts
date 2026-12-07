@@ -5,6 +5,7 @@ import { loadConfig } from "./config.js";
 import { registerGenericTools } from "./tools/generic.js";
 import { registerPriceTool } from "./tools/price.js";
 import { registerSetupTool } from "./tools/setup.js";
+import { registerWaitTool } from "./tools/wait.js";
 import { VERSION } from "./version.js";
 
 export interface ServerOptions {
@@ -36,5 +37,6 @@ export function createServer(opts: ServerOptions = {}): McpServer {
   registerSetupTool(server, { tokens: () => lazyTokens, resetTokens: () => (tokens = opts.tokens), config, env });
   registerGenericTools(server, deps);
   registerPriceTool(server, { tokens: lazyTokens, region: config.region });
+  registerWaitTool(server, deps);
   return server;
 }

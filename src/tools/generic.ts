@@ -4,6 +4,7 @@ import { buildUrl, callOperation, CallError, type CallDeps } from "../api/client
 import { AuthError } from "../auth/token-source.js";
 import { describe, getOperation, searchOperations, services, summarize } from "./catalog.js";
 import { checkConfirmToken, issueConfirmToken } from "./confirm.js";
+import { FileError, saveFile } from "../files/save.js";
 
 const text = (value: unknown) => ({ content: [{ type: "text" as const, text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] });
 const fail = (message: string) => ({ ...text(message), isError: true });
@@ -58,13 +59,17 @@ export function registerGenericTools(server: McpServer, deps: (signal?: AbortSig
         body: z.unknown().optional().describe("JSON request body"),
         confirm: z.boolean().optional().describe("Must be true to run an operation that changes something"),
         confirm_token: z.string().optional().describe("The token from the preview of this exact call"),
+        region: z.string().optional().describe("Region for this call, e.g. eu01 (Germany) or eu02 (Austria). Defaults to STACKIT_REGION."),
+        save_to: z.string().optional().describe("Absolute path to save the answer to, owner-only, e.g. a kubeconfig. The answer then is not shown in the chat."),
+        save_field: z.string().optional().describe("Save only this top-level field of a JSON answer, e.g. 'kubeconfig'"),
+        overwrite: z.boolean().optional().describe("Allow save_to to replace an existing file"),
       },
       annotations: { destructiveHint: true, openWorldHint: true },
     },
-    async ({ operation_id, path_params, query, body, confirm, confirm_token }, extra) => {
+    async ({ operation_id, path_params, query, body, confirm, confirm_token, region, save_to, save_field, overwrite }, extra) => {
       const op = getOperation(operation_id);
       if (!op) return fail(`Unknown operation "${operation_id}". Use stackit_search_operations first.`);
-      const d = deps(extra.signal);
+      const d = { ...deps(extra.signal), ...(region ? { region } : {}) };
       const input = { pathParams: path_params, query, body };
       try {
         const url = buildUrl(op, d, input).toString();
@@ -86,10 +91,16 @@ export function registerGenericTools(server: McpServer, deps: (signal?: AbortSig
           if (refused) return fail(refused);
         }
         const r = await callOperation(op, input, d);
+        if (save_to && r.status < 300) {
+          const field = save_field ? (r.body as Record<string, unknown> | null)?.[save_field] : r.body;
+          if (field === undefined || field === null) return fail(`The answer has no "${save_field}" field to save.`);
+          const path = saveFile(save_to, typeof field === "string" ? field : JSON.stringify(field, null, 2), overwrite === true);
+          return text({ status: r.status, url: r.url, saved_to: path, note: "Saved owner-only (0600). The content is not repeated here." });
+        }
         const out = { ...r, ...(op.write && r.status >= 500 ? { note: "STACKIT answered with a server error. The change may still have been applied, so check before sending it again." } : {}) };
         return r.status >= 400 ? { ...text(out), isError: true } : text(out);
       } catch (e) {
-        if (e instanceof CallError || e instanceof AuthError) return fail(e.message);
+        if (e instanceof CallError || e instanceof AuthError || e instanceof FileError) return fail(e.message);
         return fail(`STACKIT call failed: ${e instanceof Error ? e.message : String(e)}`);
       }
     },
