@@ -7,3 +7,4 @@ specs/
 *-key.json
 .stackit/
 .DS_Store
+.build/
