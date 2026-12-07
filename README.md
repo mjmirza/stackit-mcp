@@ -12,7 +12,7 @@ Servers, Kubernetes, databases, DNS, storage, secrets and every other STACKIT AP
 [![CI](https://img.shields.io/github/actions/workflow/status/mjmirza/stackit-mcp/ci.yml?branch=main&label=tests&logo=github)](https://github.com/mjmirza/stackit-mcp/actions/workflows/ci.yml)
 [![MCP](https://img.shields.io/badge/MCP-server-000000)](#set-it-up-in-3-steps)
 [![Node](https://img.shields.io/badge/node-%3E%3D22-339933?logo=nodedotjs&logoColor=white)](package.json)
-[![License](https://img.shields.io/badge/license-source--available-orange)](LICENSE)
+[![License](https://img.shields.io/badge/License-OpenRoots_ORA_2.3-2ea44f)](LICENSE)
 [![STACKIT APIs](https://img.shields.io/badge/STACKIT_APIs-53_services_%C2%B7_1%2C076_operations-0f6b4f)](#what-it-covers)
 
 [![Sponsor](https://img.shields.io/badge/Sponsor-mjmirza-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/mjmirza)
@@ -23,7 +23,7 @@ Servers, Kubernetes, databases, DNS, storage, secrets and every other STACKIT AP
 
 </div>
 
-> **License, in one line.** Source-available, not open source. Free for personal use with credit. Business use and derivative works need written consent. Recreating this work with an AI counts as a derivative work. For a commercial license or a set-up for your team, get in touch through [next8n.com](https://next8n.com).
+> **License, in one line.** OpenRoots ORA 2.3. Free for any individual, nonprofit, school or government body, and for any company at or below USD 20 million annual revenue. Larger companies pay a small capped royalty. AI training needs a separate Compute licence. Questions or a team set-up, get in touch through [next8n.com](https://next8n.com).
 
 ## The fastest way, let your assistant install it
 
@@ -173,4 +173,4 @@ This software is provided as is, without warranty. It can create, change and del
 
 ## License
 
-Source-available under a custom license, see [LICENSE](LICENSE). Not open source and not MIT. Guidance for AI agents is in [AGENTS.md](AGENTS.md). For business use or a team set-up, reach out through [next8n.com](https://next8n.com).
+OpenRoots Agent License 2.3 (ORA 2.3), see [LICENSE](LICENSE) and the canonical text at [openroots.org](https://openroots.org/licenses/ora/2.3). The STACKIT API specifications this server is generated from stay under their own Apache License 2.0, credited in [NOTICE](NOTICE). Guidance for AI agents is in [AGENTS.md](AGENTS.md). For a team set-up, reach out through [next8n.com](https://next8n.com).
