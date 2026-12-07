@@ -3,23 +3,36 @@ import type { CallDeps } from "./api/client.js";
 import { resolveTokenSource, type TokenSource } from "./auth/token-source.js";
 import { loadConfig } from "./config.js";
 import { registerGenericTools } from "./tools/generic.js";
+import { registerSetupTool } from "./tools/setup.js";
 import { VERSION } from "./version.js";
 
-export function createServer(opts: { tokens?: TokenSource; env?: NodeJS.ProcessEnv; fetchImpl?: typeof fetch } = {}): McpServer {
-  const config = loadConfig(opts.env);
-  // Sign-in is resolved lazily, so a missing login is reported by the tool call that needs it.
+export interface ServerOptions {
+  tokens?: TokenSource;
+  env?: NodeJS.ProcessEnv;
+  fetchImpl?: typeof fetch;
+}
+
+export function createServer(opts: ServerOptions = {}): McpServer {
+  const env = opts.env ?? process.env;
+  const config = loadConfig(env);
+  // Resolved lazily, so a missing login is reported by the tool that needs it, and reset after a new login.
   let tokens = opts.tokens;
+  const current = () => (tokens ??= resolveTokenSource({ env }));
   const lazyTokens: TokenSource = {
     get kind() {
-      return (tokens ??= resolveTokenSource({ env: opts.env })).kind;
+      return current().kind;
     },
-    token: (signal) => (tokens ??= resolveTokenSource({ env: opts.env })).token(signal),
+    token: (signal) => current().token(signal),
   };
   const server = new McpServer(
     { name: "stackit-mcp", version: VERSION },
-    { instructions: "Manage STACKIT cloud resources. Find operations with stackit_search_operations, inspect them with stackit_describe_operation, run them with stackit_call. Changes always need a preview and the user's confirmation." },
+    {
+      instructions:
+        "Manage STACKIT cloud resources. If a tool says nobody is signed in, call stackit_setup with action 'login'. Find operations with stackit_search_operations, inspect them with stackit_describe_operation, run them with stackit_call. Changes always need a preview and the user's confirmation.",
+    },
   );
   const deps = (signal?: AbortSignal): CallDeps => ({ ...config, tokens: lazyTokens, signal, fetchImpl: opts.fetchImpl });
+  registerSetupTool(server, { tokens: () => lazyTokens, resetTokens: () => (tokens = opts.tokens), config, env });
   registerGenericTools(server, deps);
   return server;
 }

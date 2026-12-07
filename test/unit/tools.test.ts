@@ -38,10 +38,10 @@ async function connect(responses: Response[] = []) {
   return { client, hits, callOp, sent };
 }
 
-test("the server lists exactly the three core tools", async () => {
+test("the server lists the setup tool and the three core tools", async () => {
   const { client } = await connect();
   const names = (await client.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ["stackit_call", "stackit_describe_operation", "stackit_search_operations"]);
+  assert.deepEqual(names, ["stackit_call", "stackit_describe_operation", "stackit_search_operations", "stackit_setup"]);
 });
 
 test("search finds the obvious operation for everyday asks", async () => {

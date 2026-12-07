@@ -1,6 +1,7 @@
 import { createPrivateKey, createSign, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { findCli } from "../setup/cli-install.js";
 
 /** Where STACKIT exchanges a signed service-account assertion for an access token. */
 export const TOKEN_URL = "https://service-account.api.stackit.cloud/token";
@@ -124,14 +125,15 @@ const realExec: Exec = (cmd, args, signal) =>
     ),
   );
 
-export const LOGIN_HINT = "Run `stackit auth login` in a terminal (install the CLI with `brew install --cask stackitcloud/tap/stackit`), or set STACKIT_SERVICE_ACCOUNT_KEY_PATH.";
+export const LOGIN_HINT = "Call the stackit_setup tool with action \"login\" (it installs the STACKIT CLI if needed and opens the browser sign-in), or run `npx stackit-mcp setup` in a terminal. Machines can set STACKIT_SERVICE_ACCOUNT_KEY_PATH instead.";
 
 /** Borrows the access token of the user's own STACKIT CLI login. The CLI refreshes it itself. */
 export class CliSource implements TokenSource {
   readonly kind = "stackit-cli" as const;
   private cached?: { token: string; expires: number };
   constructor(
-    private readonly bin = "stackit",
+    /** A fixed path, or a lookup that finds the CLI on PATH or the copy this MCP installed. */
+    private readonly bin: string | (() => Promise<string | undefined>) = "stackit",
     private readonly exec: Exec = realExec,
     private readonly now: () => number = Date.now,
   ) {}
@@ -144,9 +146,11 @@ export class CliSource implements TokenSource {
   }
 
   private async fromCli(signal?: AbortSignal): Promise<string> {
+    const bin = typeof this.bin === "string" ? this.bin : await this.bin();
+    if (!bin) throw new AuthError(`The STACKIT CLI is not installed. ${LOGIN_HINT}`);
     let out: string;
     try {
-      out = await this.exec(this.bin, ["auth", "get-access-token", "--output-format", "json"], signal);
+      out = await this.exec(bin, ["auth", "get-access-token", "--output-format", "json"], signal);
     } catch (e) {
       const code = (e as { code?: string }).code;
       if (code === "ENOENT") throw new AuthError(`The STACKIT CLI is not installed. ${LOGIN_HINT}`);
@@ -192,5 +196,5 @@ export function resolveTokenSource(opts: ResolveOptions = {}): TokenSource {
       throw new AuthError("The service account key has no private key. Create the key in the portal with a STACKIT-generated key pair, or set STACKIT_PRIVATE_KEY_PATH.");
     return new ServiceAccountSource(key, pem, opts.fetchImpl);
   }
-  return new CliSource(env.STACKIT_CLI_PATH ?? "stackit", opts.exec);
+  return new CliSource(opts.exec ? (env.STACKIT_CLI_PATH ?? "stackit") : () => findCli({ env }), opts.exec);
 }

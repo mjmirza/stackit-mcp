@@ -68,7 +68,7 @@ test("cli source: uses the CLI token, caches it, explains a missing CLI or sessi
   const missing = new CliSource("stackit", async () => { throw Object.assign(new Error("spawn"), { code: "ENOENT" }); });
   await assert.rejects(missing.token(), /not installed/);
   const expired = new CliSource("stackit", async () => { throw Object.assign(new Error("exit 1"), { code: 1 }); });
-  await assert.rejects(expired.token(), /stackit auth login/);
+  await assert.rejects(expired.token(), /No active STACKIT CLI session.*stackit_setup/);
   const junk = new CliSource("stackit", async () => "not a token");
   await assert.rejects(junk.token(), /no usable token/);
 });
@@ -105,4 +105,9 @@ test("a failed shared fetch is not cached, so the next call tries again", async 
   await assert.rejects(src.token());
   await src.token();
   assert.equal(runs, 2);
+});
+
+test("cli source with a lookup: a missing CLI points to the setup tool", async () => {
+  const src = new CliSource(async () => undefined, async () => "unused");
+  await assert.rejects(src.token(), /not installed.*stackit_setup/);
 });
