@@ -1,0 +1,94 @@
+import { z } from "zod";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { buildUrl, callOperation, CallError, type CallDeps } from "../api/client.js";
+import { AuthError } from "../auth/token-source.js";
+import { describe, getOperation, searchOperations, services, summarize } from "./catalog.js";
+import { checkConfirmToken, issueConfirmToken } from "./confirm.js";
+
+const text = (value: unknown) => ({ content: [{ type: "text" as const, text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] });
+const fail = (message: string) => ({ ...text(message), isError: true });
+const scalar = z.union([z.string(), z.number(), z.boolean()]);
+
+export function registerGenericTools(server: McpServer, deps: (signal?: AbortSignal) => CallDeps): void {
+  server.registerTool(
+    "stackit_search_operations",
+    {
+      title: "Search STACKIT API operations",
+      description:
+        "Find any of the ~1,000 STACKIT API operations (servers, networks, Kubernetes/SKE, Postgres, MongoDB, object storage, DNS, secrets, KMS, load balancers, IAM, cost and more) by keywords. Returns operation ids for stackit_describe_operation and stackit_call.",
+      inputSchema: {
+        query: z.string().describe("Keywords, e.g. 'list servers', 'create postgres instance', 'dns record'"),
+        service: z.string().optional().describe(`Limit to one service: ${services().join(", ")}`),
+        writes_only: z.boolean().optional().describe("Only operations that change something"),
+        all_versions: z.boolean().optional().describe("Also search older and pre-release API versions"),
+        limit: z.number().int().min(1).max(50).optional(),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ query, service, writes_only, all_versions, limit }) => {
+      const hits = searchOperations(query, { service, writesOnly: writes_only, allVersions: all_versions, limit });
+      return text(hits.length ? hits.map(summarize) : "No matching STACKIT operations. Try other keywords or drop the service filter.");
+    },
+  );
+
+  server.registerTool(
+    "stackit_describe_operation",
+    {
+      title: "Describe a STACKIT API operation",
+      description: "Show the parameters and request body schema of one STACKIT operation before calling it.",
+      inputSchema: { operation_id: z.string().describe("Id from stackit_search_operations") },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ operation_id }) => {
+      const op = getOperation(operation_id);
+      return op ? text(describe(op)) : fail(`Unknown operation "${operation_id}". Use stackit_search_operations first.`);
+    },
+  );
+
+  server.registerTool(
+    "stackit_call",
+    {
+      title: "Call a STACKIT API operation",
+      description:
+        "Call any STACKIT operation by id. Reads run directly. Anything that creates, changes or deletes returns a preview and a confirm_token first, and only runs when called again with confirm: true and that token. Creating resources can cost money; say so to the user before confirming.",
+      inputSchema: {
+        operation_id: z.string(),
+        path_params: z.record(z.string(), z.union([z.string(), z.number()])).optional().describe("projectId and region default to STACKIT_PROJECT_ID and STACKIT_REGION"),
+        query: z.record(z.string(), z.union([scalar, z.array(scalar)])).optional(),
+        body: z.unknown().optional().describe("JSON request body"),
+        confirm: z.boolean().optional().describe("Must be true to run an operation that changes something"),
+        confirm_token: z.string().optional().describe("The token from the preview of this exact call"),
+      },
+      annotations: { destructiveHint: true, openWorldHint: true },
+    },
+    async ({ operation_id, path_params, query, body, confirm, confirm_token }, extra) => {
+      const op = getOperation(operation_id);
+      if (!op) return fail(`Unknown operation "${operation_id}". Use stackit_search_operations first.`);
+      const d = deps(extra.signal);
+      const input = { pathParams: path_params, query, body };
+      try {
+        const url = buildUrl(op, d, input).toString();
+        const fingerprint = { operation_id, url, body: body ?? null };
+        if (op.write && confirm !== true)
+          return text({
+            preview: true,
+            note: `This ${op.method.toUpperCase()} changes your STACKIT account${op.method === "post" || op.method === "put" ? " and may create a billed resource" : ""}. Nothing was sent. Show this to the user, and call again with confirm: true and the confirm_token once they agree.`,
+            method: op.method.toUpperCase(),
+            url,
+            body,
+            confirm_token: issueConfirmToken(fingerprint),
+          });
+        if (op.write) {
+          const refused = checkConfirmToken(confirm_token, fingerprint);
+          if (refused) return fail(refused);
+        }
+        const r = await callOperation(op, input, d);
+        const out = { ...r, ...(op.write && r.status >= 500 ? { note: "STACKIT answered with a server error. The change may still have been applied, so check before sending it again." } : {}) };
+        return r.status >= 400 ? { ...text(out), isError: true } : text(out);
+      } catch (e) {
+        if (e instanceof CallError || e instanceof AuthError) return fail(e.message);
+        return fail(`STACKIT call failed: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    },
+  );
+}
