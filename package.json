@@ -32,6 +32,8 @@
   },
   "files": [
     "dist/**/*.js",
+    "!dist/spec/build.js",
+    "!dist/spec/deref.js",
     "dist/data/*.json",
     "LICENSE",
     "NOTICE",
