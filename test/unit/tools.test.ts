@@ -4,6 +4,8 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createServer } from "../../src/server.js";
 import { checkConfirmToken, issueConfirmToken } from "../../src/tools/confirm.js";
+import { TYPED } from "../../src/tools/typed.js";
+import { getOperation } from "../../src/tools/catalog.js";
 
 const PROJECT = "11111111-1111-1111-1111-111111111111";
 
@@ -38,10 +40,12 @@ async function connect(responses: Response[] = []) {
   return { client, hits, callOp, sent };
 }
 
-test("the server lists setup, price and the three core tools", async () => {
+test("the server lists the 8 core tools plus every typed tool, and nothing else", async () => {
   const { client } = await connect();
   const names = (await client.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ["stackit_call", "stackit_describe_operation", "stackit_object_storage", "stackit_price", "stackit_search_operations", "stackit_setup", "stackit_upload_image", "stackit_wait_for"]);
+  const core = ["stackit_call", "stackit_describe_operation", "stackit_object_storage", "stackit_price", "stackit_search_operations", "stackit_setup", "stackit_upload_image", "stackit_wait_for"];
+  assert.deepEqual(names, [...core, ...TYPED.map(([n]) => n)].sort());
+  assert.ok(names.length < 80, "keep the tool list small enough for reliable tool choice");
 });
 
 test("search finds the obvious operation for everyday asks", async () => {
@@ -91,4 +95,34 @@ test("confirm tokens expire and reject tampering", () => {
   assert.match(checkConfirmToken(t, fp, 1_000_000 + 11 * 60_000) ?? "", /expired/);
   assert.match(checkConfirmToken(t, { a: 2, b: [1, 2] }, 1_000_100) ?? "", /does not match/);
   assert.match(checkConfirmToken("garbage", fp) ?? "", /malformed/);
+});
+
+test("every typed tool points at a real, preferred operation", () => {
+  for (const [name, id] of TYPED) {
+    const op = getOperation(id);
+    assert.ok(op, `${name} -> ${id} is missing`);
+    assert.ok(op.preferred, `${name} uses a non-preferred version`);
+  }
+  assert.equal(new Set(TYPED.map(([n]) => n)).size, TYPED.length, "duplicate tool names");
+});
+
+test("typed tools fill project and region, and a typed create previews without sending", async () => {
+  const { client, sent } = await connect();
+  const list = (await client.callTool({ name: "stackit_list_servers", arguments: {} })) as { isError?: boolean };
+  assert.equal(list.isError, undefined);
+  assert.equal(sent[0].url, `https://iaas.api.stackit.cloud/v2/projects/${PROJECT}/regions/eu01/servers`);
+  const create = (await client.callTool({ name: "stackit_create_dns_zone", arguments: { body: { name: "z", dnsName: "example.test" } } })) as { content: { text: string }[] };
+  assert.equal((JSON.parse(create.content[0].text) as CallAnswer).preview, true);
+  assert.equal(sent.length, 1, "the create must not be sent before confirmation");
+});
+
+test("a preview for a project outside the lock is refused up front", async () => {
+  const fetchImpl = (async () => new Response("{}", { status: 200 })) as unknown as typeof fetch;
+  const server = createServer({ tokens: { kind: "stackit-cli", token: async () => "a.b.c" }, env: { STACKIT_ALLOWED_PROJECTS: PROJECT }, fetchImpl });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "t", version: "0" });
+  await Promise.all([server.connect(a), client.connect(b)]);
+  const r = (await client.callTool({ name: "stackit_delete_server", arguments: { projectId: "99999999-9999-9999-9999-999999999999", serverId: "s1" } })) as { content: { text: string }[]; isError?: boolean };
+  assert.equal(r.isError, true);
+  assert.match(r.content[0].text, /outside STACKIT_ALLOWED_PROJECTS/);
 });
