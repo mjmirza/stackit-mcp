@@ -37,14 +37,16 @@ export interface CallResult {
 
 const MAX_BODY_CHARS = 200_000;
 const RETRYABLE = new Set([429, 502, 503, 504]);
-const PROJECT_PARAM = /^(projectId|project_id)$/;
+const PROJECT_PARAM = /^(projectId|project_id|consumerProjectId)$/;
+/** STACKIT specs name the region path parameter either "region" or "regionId". */
+export const REGION_PARAM = /^region(Id)?$/;
 
 /** Fills defaults for region and project, then checks every path parameter is present. */
 export function resolvePathParams(op: Operation, deps: Pick<CallDeps, "region" | "projectId">, given: CallInput["pathParams"] = {}): Record<string, string> {
   const out: Record<string, string> = {};
   for (const p of op.params.filter((x) => x.in === "path")) {
     let v = given[p.name];
-    if (v === undefined && p.name === "region") v = deps.region;
+    if (v === undefined && REGION_PARAM.test(p.name)) v = deps.region;
     if (v === undefined && p.name === "projectId" && deps.projectId) v = deps.projectId;
     if (v === undefined || String(v) === "") throw new CallError(`Missing path parameter "${p.name}" for ${op.id}.`);
     out[p.name] = String(v);

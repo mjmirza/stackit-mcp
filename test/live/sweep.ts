@@ -1,7 +1,7 @@
 // Calls every preferred STACKIT operation with made-up ids, so nothing is created. Proves host, path, region and sign-in.
 // Usage: npx tsx test/live/sweep.ts [--service ske] [--concurrency 6]
 import { mkdirSync, writeFileSync } from "node:fs";
-import { callOperation, CallError } from "../../src/api/client.js";
+import { callOperation, CallError, REGION_PARAM } from "../../src/api/client.js";
 import { resolveTokenSource } from "../../src/auth/token-source.js";
 import { OPERATIONS } from "../../src/tools/catalog.js";
 import type { Operation } from "../../src/spec/types.js";
@@ -24,7 +24,7 @@ function classify(op: Operation, status: number): Outcome {
 }
 
 async function probe(op: Operation): Promise<Row> {
-  const pathParams = Object.fromEntries(op.params.filter((p) => p.in === "path" && p.name !== "region").map((p) => [p.name, FAKE]));
+  const pathParams = Object.fromEntries(op.params.filter((p) => p.in === "path" && !REGION_PARAM.test(p.name)).map((p) => [p.name, FAKE]));
   // A write with no id in its address could create something real (e.g. POST /v2/projects). Those wait for the lifecycle pass.
   if (op.write && Object.keys(pathParams).length === 0) return { id: op.id, method: op.method, outcome: "skipped", detail: "write without an id in the path" };
   try {

@@ -98,3 +98,24 @@ test("JSON bodies are sent as JSON and answers parsed; empty answers become null
   assert.equal(e.seen[0].body, '{"a":1}');
   assert.equal(seen[0].method, "DELETE");
 });
+
+test("regionId is filled from the default region just like region", () => {
+  const op = byId("kms.listkeyrings");
+  assert.equal(buildUrl(op, { region: "eu01", projectId: PROJECT }).toString(), `https://kms.api.stackit.cloud/v1/projects/${PROJECT}/regions/eu01/keyrings`);
+});
+
+test("every region-like path parameter is filled by default, for every operation", () => {
+  for (const op of ops) {
+    const pp = Object.fromEntries(op.params.filter((p) => p.in === "path" && !/^region(Id)?$/.test(p.name)).map((p) => [p.name, "x1"]));
+    assert.doesNotThrow(() => buildUrl(op, { region: "eu01" }, { pathParams: pp }), op.id);
+  }
+});
+
+test("the project lock also guards a second project named as consumerProjectId", async () => {
+  const { d, seen } = deps([], { allowedProjects: [PROJECT] });
+  await assert.rejects(
+    callOperation(byId("iaas.getimageshareconsumer"), { pathParams: { imageId: "i1", consumerProjectId: "33333333-3333-3333-3333-333333333333" } }, d),
+    /outside STACKIT_ALLOWED_PROJECTS/,
+  );
+  assert.equal(seen.length, 0);
+});
